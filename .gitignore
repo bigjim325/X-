@@ -1,0 +1,13 @@
+.next
+node_modules
+npm-debug.log*
+dist
+.DS_Store
+coverage
+.env
+.logs
+.codex
+.vscode
+*.log
+*.err.log
+*.tsbuildinfo

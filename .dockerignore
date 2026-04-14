@@ -1,0 +1,10 @@
+.git
+.next
+node_modules
+.vscode
+.codex
+*.log
+npm-debug.log*
+.env
+.env.local
+.env.production

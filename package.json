@@ -1,0 +1,23 @@
+{
+  "name": "x-media-parser",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "prestart": "node scripts/start-standalone.cjs",
+    "start": "node .next/standalone/server.js",
+    "typecheck": "tsc -p tsconfig.typecheck.json --noEmit --incremental false"
+  },
+  "dependencies": {
+    "next": "^16.2.2",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4"
+  },
+  "devDependencies": {
+    "@types/node": "^24.9.2",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "typescript": "^6.0.2"
+  }
+}
