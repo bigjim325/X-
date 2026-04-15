@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, Manrope } from "next/font/google";
 import Link from "next/link";
+import Script from "next/script";
 
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { SiteFooter } from "@/components/site-footer";
@@ -92,6 +93,15 @@ export default async function RootLayout({
 
   return (
     <html className="notranslate" lang={locale} translate="no">
+      <head>
+        <Script
+          id="adsense-script"
+          async
+          strategy="afterInteractive"
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5188405847617767"
+          crossOrigin="anonymous"
+        />
+      </head>
       <body className={`${sans.variable} ${mono.variable} notranslate`} translate="no">
         <div className="shell">
           <header className="site-header">
