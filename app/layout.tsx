@@ -65,6 +65,9 @@ export const metadata: Metadata = {
         }
       : undefined
   },
+  other: {
+    google: "notranslate"
+  },
   robots: {
     index: true,
     follow: true,
@@ -88,8 +91,8 @@ export default async function RootLayout({
   const marketing = getMarketingContent(locale);
 
   return (
-    <html lang={locale}>
-      <body className={`${sans.variable} ${mono.variable}`}>
+    <html className="notranslate" lang={locale} translate="no">
+      <body className={`${sans.variable} ${mono.variable} notranslate`} translate="no">
         <div className="shell">
           <header className="site-header">
             <div className="container site-header__inner">
@@ -125,7 +128,9 @@ export default async function RootLayout({
               </div>
             </div>
           </header>
-          <main>{children}</main>
+          <main className="notranslate" translate="no">
+            {children}
+          </main>
           <SiteFooter locale={locale} />
         </div>
       </body>

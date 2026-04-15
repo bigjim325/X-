@@ -15,16 +15,20 @@ export type AdProviderAdapter = {
   render(request: AdRenderRequest): Promise<AdLoadStatus>;
 };
 
-function getProviderMode(): AdProviderMode {
+export function getAdProviderMode(): AdProviderMode {
   const value = process.env.NEXT_PUBLIC_AD_PROVIDER_MODE;
 
   return value === "mock-fill" ? "mock-fill" : "fallback";
 }
 
+export function isLiveAdProviderMode(): boolean {
+  return getAdProviderMode() === "mock-fill";
+}
+
 const mockProviderAdapter: AdProviderAdapter = {
   name: "mock-provider",
   async render({ container, placementName, minHeight, slotId }) {
-    if (getProviderMode() !== "mock-fill") {
+    if (!isLiveAdProviderMode()) {
       return "empty";
     }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { trackAnalyticsEvent } from "@/lib/analytics/mock";
 import type { Messages } from "@/lib/i18n/messages";
@@ -18,6 +18,111 @@ type VideoGroup = {
   group: number;
   variants: VideoInfo[];
 };
+
+const iosGuideCopy: Record<
+  Locale,
+  {
+    title: string;
+    body: string;
+    steps: [string, string, string];
+    open: string;
+    close: string;
+  }
+> = {
+  en: {
+    title: "Save on iPhone",
+    body: "Safari usually opens the video player first. Save the file from the share menu after opening the direct video link.",
+    steps: [
+      "Tap Open video below.",
+      "In Safari, tap the Share button.",
+      "Choose Save to Files or Download."
+    ],
+    open: "Open video",
+    close: "Close"
+  },
+  de: {
+    title: "Auf dem iPhone sichern",
+    body: "Safari offnet meist zuerst den Videoplayer. Speichere die Datei danach uber das Teilen-Menü.",
+    steps: [
+      "Tippe unten auf Video offnen.",
+      "Tippe in Safari auf Teilen.",
+      "Wahle In Dateien sichern oder Laden."
+    ],
+    open: "Video offnen",
+    close: "Schliessen"
+  },
+  es: {
+    title: "Guardar en iPhone",
+    body: "Safari suele abrir primero el reproductor. Guarda el archivo desde el menu Compartir despues de abrir el video.",
+    steps: [
+      "Pulsa Abrir video.",
+      "En Safari, pulsa Compartir.",
+      "Elige Guardar en Archivos o Descargar."
+    ],
+    open: "Abrir video",
+    close: "Cerrar"
+  },
+  fr: {
+    title: "Enregistrer sur iPhone",
+    body: "Safari ouvre souvent d'abord le lecteur video. Enregistre ensuite le fichier depuis le menu de partage.",
+    steps: [
+      "Touchez Ouvrir la video.",
+      "Dans Safari, touchez Partager.",
+      "Choisissez Enregistrer dans Fichiers ou Telecharger."
+    ],
+    open: "Ouvrir la video",
+    close: "Fermer"
+  },
+  zh: {
+    title: "iPhone 保存提示",
+    body: "Safari 通常会先打开视频播放器。打开原始视频后，再从分享菜单里保存文件。",
+    steps: [
+      "先点下面的“打开视频”。",
+      "在 Safari 里点分享按钮。",
+      "选择“存储到文件”或“下载”。"
+    ],
+    open: "打开视频",
+    close: "关闭"
+  },
+  ja: {
+    title: "iPhoneで保存",
+    body: "Safariでは先に動画プレイヤーが開くことがあります。動画を開いた後に共有メニューから保存してください。",
+    steps: [
+      "下の動画を開くを押します。",
+      "Safariで共有ボタンを押します。",
+      "ファイルに保存またはダウンロードを選びます。"
+    ],
+    open: "動画を開く",
+    close: "閉じる"
+  },
+  ko: {
+    title: "iPhone 저장 안내",
+    body: "Safari에서는 먼저 동영상 플레이어가 열릴 수 있습니다. 원본 영상을 연 뒤 공유 메뉴에서 저장하세요.",
+    steps: [
+      "아래의 동영상 열기를 누르세요.",
+      "Safari에서 공유 버튼을 누르세요.",
+      "파일에 저장 또는 다운로드를 선택하세요."
+    ],
+    open: "동영상 열기",
+    close: "닫기"
+  }
+};
+
+function isIosWebKit(): boolean {
+  if (typeof navigator === "undefined") {
+    return false;
+  }
+
+  const userAgent = navigator.userAgent;
+  const platform = navigator.platform;
+  const maxTouchPoints = navigator.maxTouchPoints ?? 0;
+  const isAppleTouchDevice =
+    /iPhone|iPad|iPod/i.test(userAgent) ||
+    (platform === "MacIntel" && maxTouchPoints > 1);
+  const isWebKit = /WebKit/i.test(userAgent) && !/CriOS|FxiOS|EdgiOS/i.test(userAgent);
+
+  return isAppleTouchDevice && isWebKit;
+}
 
 export function ParseResultView({ locale, result, messages }: ParseResultViewProps) {
   const displayTitle = useMemo(
@@ -42,7 +147,7 @@ export function ParseResultView({ locale, result, messages }: ParseResultViewPro
   }, [result.videoInfos]);
 
   return (
-    <div className="parse-result" data-track-state="parse-success">
+    <div className="parse-result notranslate" data-track-state="parse-success" translate="no">
       <section className="parse-result__summary">
         <div className="parse-result__summary-mark" aria-hidden="true">
           X
@@ -80,8 +185,15 @@ function VideoGroupCard({
 }) {
   const [selectedUrl, setSelectedUrl] = useState(group.variants[0]?.url ?? "");
   const [copyState, setCopyState] = useState<"idle" | "done" | "error">("idle");
+  const [showIosGuide, setShowIosGuide] = useState(false);
+  const [isIosSafari, setIsIosSafari] = useState(false);
+  const guideCopy = iosGuideCopy[locale];
 
   const selected = group.variants.find((item) => item.url === selectedUrl) ?? group.variants[0];
+
+  useEffect(() => {
+    setIsIosSafari(isIosWebKit());
+  }, []);
 
   function getSizeLabel(variant: VideoInfo) {
     return variant.sizeBytes > 0 ? variant.sizeLabel : messages.unknownSize;
@@ -113,6 +225,12 @@ function VideoGroupCard({
       bitrate: selected.bitrate,
       quality: selected.qualityLabel
     });
+
+    if (isIosSafari) {
+      setShowIosGuide(true);
+      return;
+    }
+
     window.open(selected.url, "_blank", "noopener,noreferrer");
   }
 
@@ -192,6 +310,53 @@ function VideoGroupCard({
           </div>
         </div>
       </div>
+
+      {showIosGuide ? (
+        <div
+          aria-modal="true"
+          className="ios-guide"
+          onClick={() => setShowIosGuide(false)}
+          role="dialog"
+        >
+          <div className="ios-guide__card" onClick={(event) => event.stopPropagation()}>
+            <div className="ios-guide__header">
+              <div>
+                <strong>{guideCopy.title}</strong>
+                <p className="meta-copy">{guideCopy.body}</p>
+              </div>
+              <button
+                aria-label={guideCopy.close}
+                className="ios-guide__close"
+                onClick={() => setShowIosGuide(false)}
+                type="button"
+              >
+                x
+              </button>
+            </div>
+            <ol className="ios-guide__steps">
+              {guideCopy.steps.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+            <div className="ios-guide__actions">
+              <button
+                className="button"
+                onClick={() => window.open(selected.url, "_blank", "noopener,noreferrer")}
+                type="button"
+              >
+                {guideCopy.open}
+              </button>
+              <button
+                className="ghost-button"
+                onClick={() => setShowIosGuide(false)}
+                type="button"
+              >
+                {guideCopy.close}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </article>
   );
 }

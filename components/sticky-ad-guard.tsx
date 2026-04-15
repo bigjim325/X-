@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { AdSlot } from "@/components/ad-slot";
+import { isLiveAdProviderMode } from "@/lib/ads/provider";
 import type { AdPlacementName } from "@/lib/ads/experiment";
 
 type StickyAdGuardProps = {
@@ -20,10 +21,15 @@ export function StickyAdGuard({
   minHeight,
   fallbackContent
 }: StickyAdGuardProps) {
+  const hasLiveProvider = isLiveAdProviderMode();
   const sentinelRef = useRef<HTMLDivElement>(null);
   const [isMobile, setIsMobile] = useState(false);
   const [isActive, setIsActive] = useState(false);
   const [isDismissed, setIsDismissed] = useState(false);
+
+  if (!hasLiveProvider) {
+    return null;
+  }
 
   useEffect(() => {
     const mediaQuery = window.matchMedia(MOBILE_QUERY);

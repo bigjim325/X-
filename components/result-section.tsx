@@ -16,7 +16,7 @@ type ResultSectionProps = {
 export function ResultSection({ locale, result, messages, variant }: ResultSectionProps) {
   return (
     <AnalyticsTracker event="parse_success" payload={{ locale, variant }} trigger="mount">
-      <section className="parse-result-section">
+      <section className="parse-result-section notranslate" translate="no">
         <ParseResultView locale={locale} messages={messages} result={result} />
         {isPlacementEnabled(variant, "result-inline") ? (
           <AdSlot

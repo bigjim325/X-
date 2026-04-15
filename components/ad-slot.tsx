@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { getAdProviderAdapter } from "@/lib/ads/provider";
+import { getAdProviderAdapter, isLiveAdProviderMode } from "@/lib/ads/provider";
 import type { AdPlacementName } from "@/lib/ads/experiment";
 import { trackAnalyticsEvent } from "@/lib/analytics/mock";
 
@@ -94,7 +94,35 @@ export function AdSlot({
   const [renderState, setRenderState] = useState<RenderState>(lazyLoad ? "idle" : "loading");
   const matchesDevice = useDeviceMatch(deviceType);
   const adapter = useMemo(() => getAdProviderAdapter(), []);
+  const hasLiveProvider = useMemo(() => isLiveAdProviderMode(), []);
   const fallback = fallbackContent ?? <DefaultFallback />;
+
+  if (!hasLiveProvider) {
+    return (
+      <div
+        className={[
+          "ad-slot",
+          "ad-slot--static",
+          "notranslate",
+          `ad-slot--${placementName}`,
+          deviceType !== "all" ? `ad-slot--${deviceType}` : "",
+          className ?? ""
+        ]
+          .filter(Boolean)
+          .join(" ")}
+        style={{ minHeight }}
+        translate="no"
+      >
+        <div className="ad-slot__meta">
+          <span className="ad-slot__label">Ad</span>
+          <span className="ad-slot__sponsored">Sponsored</span>
+        </div>
+        <div className="ad-slot__frame">
+          <div className="ad-slot__fallback ad-slot__fallback--static">{fallback}</div>
+        </div>
+      </div>
+    );
+  }
 
   useEffect(() => {
     if (!matchesDevice || hasTrackedImpressionRef.current) {
@@ -195,6 +223,7 @@ export function AdSlot({
     <div
       className={[
         "ad-slot",
+        "notranslate",
         `ad-slot--${placementName}`,
         deviceType !== "all" ? `ad-slot--${deviceType}` : "",
         className ?? ""
@@ -203,6 +232,7 @@ export function AdSlot({
         .join(" ")}
       ref={slotRef}
       style={{ minHeight }}
+      translate="no"
     >
       <div className="ad-slot__meta">
         <span className="ad-slot__label">Ad</span>
